@@ -10,7 +10,6 @@ from django.http import Http404
 
 db = settings.db
 listings = db["listings"]
-final_listings = db["final_listings"]
 trending_home = db["trending_home"]
 below1000_home = db["below1000_home"]
 above50_home = db["above50_home"]
@@ -46,7 +45,7 @@ def get_user_location(request):
         print(e)
         return None
 
-def find_similar_documents(target_doc_id, top_n=8):
+def find_similar_documents(final_listings, target_doc_id, top_n=8):
     
     target_doc = final_listings.find_one({"pcgp_id": target_doc_id}, {"_id": 0, "pcgp_id": 1, "genre": 1})
     if not target_doc:
@@ -97,7 +96,7 @@ def get_sort_order(sort_option):
     else:
         return [("trending", -1)]  
 
-def get_page(query, sort_option, page_number, page_size=25, regex_patterns=None):
+def get_page(final_listings, query, sort_option, page_number, page_size=25, regex_patterns=None):
     offset = (page_number - 1) * page_size
     sort_order = get_sort_order(sort_option)
     if not query:
@@ -127,7 +126,7 @@ def home(request):
     if not currency:
         if "cc" in request.session:
             currency = request.session["cc"]
-    if not currency:
+    if currency not in ("USD", "INR"):
         user_location = get_user_location(request)
         if user_location == "US":
             currency = "USD"
@@ -137,7 +136,6 @@ def home(request):
             currency = "USD"
     request.session["cc"] = currency
     
-    global final_listings
     if currency == "USD":
         final_listings = db["final_listings_usd"]
         trending_home = db["trending_home_usd"]
@@ -167,7 +165,7 @@ def content(request, id):
     if not currency:
         if "cc" in request.session:
             currency = request.session["cc"]
-    if not currency:
+    if currency not in ("USD", "INR"):
         user_location = get_user_location(request)
         if user_location == "US":
             currency = "USD"
@@ -177,7 +175,6 @@ def content(request, id):
             currency = "USD"
     request.session["cc"] = currency
 
-    global final_listings
     if currency == "USD":
         final_listings = db["final_listings_usd"]
         trending_home = db["trending_home_usd"]
@@ -201,7 +198,7 @@ def content(request, id):
     if not doc:
         raise Http404()
 
-    similar = find_similar_documents(id)
+    similar = find_similar_documents(final_listings, id)
     social_doc = socials.find_one(sort=[("datetime", -1)])
     form = SearchForm()
 
@@ -213,7 +210,7 @@ def deals(request):
     if not currency:
         if "cc" in request.session:
             currency = request.session["cc"]
-    if not currency:
+    if currency not in ("USD", "INR"):
         user_location = get_user_location(request)
         if user_location == "US":
             currency = "USD"
@@ -223,7 +220,6 @@ def deals(request):
             currency = "USD"
     request.session["cc"] = currency
 
-    global final_listings
     if currency == "USD":
         final_listings = db["final_listings_usd"]
         trending_home = db["trending_home_usd"]
@@ -320,20 +316,20 @@ def deals(request):
         page_number = int(page_number)
         if page_number <= num_pages:
             if search_flag:
-                docs = get_page(filter_query, sort_filter, page_number=page_number, regex_patterns=regex_patterns)
+                docs = get_page(final_listings, filter_query, sort_filter, page_number=page_number, regex_patterns=regex_patterns)
             else:
-                docs = get_page(filter_query, sort_filter, page_number)
+                docs = get_page(final_listings, filter_query, sort_filter, page_number)
         else:
             if search_flag:
-                docs = get_page(filter_query, sort_filter, page_number=num_pages, regex_patterns=regex_patterns)
+                docs = get_page(final_listings, filter_query, sort_filter, page_number=num_pages, regex_patterns=regex_patterns)
             else:
-                docs = get_page(filter_query, sort_filter, num_pages)
+                docs = get_page(final_listings, filter_query, sort_filter, num_pages)
     else:
         page_number = 1
         if search_flag:
-            docs = get_page(filter_query, sort_filter, page_number, regex_patterns=regex_patterns)
+            docs = get_page(final_listings, filter_query, sort_filter, page_number, regex_patterns=regex_patterns)
         else:
-            docs = get_page(filter_query, sort_filter, page_number)
+            docs = get_page(final_listings, filter_query, sort_filter, page_number)
 
     if page_number:
         if page_number > 2:
