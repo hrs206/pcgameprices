@@ -1,0 +1,413 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deals | PCGamePrices</title>
+  <meta name="description" content="PCGamePrices is a website that helps you find the best prices and discounts for PC games across different stores. You can browse by genre, price range, or various other filters to discover the most affordable options available. The website aggregates prices from multiple digital storefronts, ensuring you get the best deals for your desired games.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="{% static 'css/deals.css' %}">
+  <link rel="icon" href="{% static 'images/favicon_1.png' %}">
+</head>
+<body>
+  
+  <header>
+    <div class="header-container">
+      <a href="{% url 'home' %}" class="logo-link">
+        <div class="logo-wr">
+          <img src="{% static 'images/logo_3.png' %}" alt="PCGamePrices Logo" class="logo">
+        </div>
+        <p>PCGamePrices</p>
+      </a>
+      <button class="menu-toggle" aria-label="Menu Toggle">&#9776;</button> 
+      <nav class="nav-links">
+        <ul>
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'deals' %}">Deals</a></li>
+          <li class="dropdown">
+            <a class="dropbtn">Community</a>
+            <ul class="dropdown-content">
+              <li><a href="{{ socials.steam }}" target="_blank">Steam</a></li>
+              <li><a href="{{ socials.reddit }}" target="_blank">Reddit</a></li>
+              <li><a href="{{ socials.facebook }}" target="_blank">Facebook</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <form method="GET" action="{% url 'deals' %}">
+    <div class="search-container">
+          {% for item in form %}
+          {{ item }}
+          {% endfor %}
+          <button type="submit" class="search-button" title="search-button"><i class="fa fa-search"></i></button>
+    </div>
+  </form>
+
+  <div class="top-wrapper">
+    <div class="wrapper">
+      <div class="wrapper-head">
+        <div class="filters-head">
+          <h4>Filters</h4>
+        </div>
+
+        <div class="sort-by">
+          <div class="sb-item">
+            <label for="sortOptions">Sort By:</label>
+            <select id="sortOptions" name="sortOptions">
+              <option value="trending" {% if sort == 'trending' %}selected{% endif %} >Trending</option>
+              <option value="priceLowToHigh" {% if sort == 'priceLowToHigh' %}selected{% endif %}>Price: Low to High</option>
+              <option value="priceHighToLow" {% if sort == 'priceHighToLow' %}selected{% endif %}>Price: High to Low</option>
+              <option value="discount" {% if sort == 'discount' %}selected{% endif %}>Discount</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+      <div class="wrapper-body">
+        <div class="filters" id="filtersToggle">
+          <div class="filters-head sm-fh">
+            <h4>Filters<span class="arrow"></span></h4>
+          </div>
+          <div class="filters-content">
+            <div class="filter-item">
+              <div class="filter-head">
+                <p>Filter by Price</p>
+              </div>
+              <button class="price-filter-button" value="below_4000">Below &#8377;4000</button>
+              <button class="price-filter-button" value="below_2000">Below &#8377;2000</button>
+              <button class="price-filter-button" value="below_1000">Below &#8377;1000</button>
+              <button class="price-filter-button" value="below_500">Below &#8377;500</button>
+            </div>
+  
+            <div class="filter-item">
+              <div class="filter-head">
+                <p>Filter by Discount</p>
+              </div>
+              
+              <button class="discount-filter-button" value="above_10">Above 10%</button>
+              <button class="discount-filter-button" value="above_25">Above 25%</button>
+              <button class="discount-filter-button" value="above_50">Above 50%</button>
+              <button class="discount-filter-button" value="above_75">Above 75%</button>
+            </div>
+
+            <div class="filter-item">
+              <div class="filter-head">
+                <p>Filter by Genre</p>
+              </div>
+              <div class="genre-filter-container">
+                {% for genre in genres %}
+                  <button class="genre-filter-button" value="{{ genre }}">{{ genre }}</button>
+                {% endfor %}
+              </div>
+              
+            </div>
+
+          </div>  
+          
+        </div>
+
+        <div class="sm-col-1">
+
+          <div class="sort-by sm-sb">
+            <div class="sb-item">
+              <label for="sortOptions">Sort By:</label>
+              <select id="sortOptions-sm" name="sortOptions">
+                <option value="trending" {% if sort == 'trending' %}selected{% endif %}>Trending</option>
+                <option value="priceLowToHigh" {% if sort == 'priceLowToHigh' %}selected{% endif %}>Price: Low to High</option>
+                <option value="priceHighToLow" {% if sort == 'priceHighToLow' %}selected{% endif %}>Price: High to Low</option>
+                <option value="discount" {% if sort == 'discount' %}selected{% endif %}>Discount</option>
+              </select>
+            </div>
+          </div>
+         
+          <div class="col-body">
+            {% for doc in docs %}
+            <div class="col-game-card">
+            
+              <div class="sm-col-info">
+                <a href="/pcg/{{ doc.pcgp_id }}" class="no-style-link">
+                  <div class="col-game-details">
+                    <div class="col-game-img">
+                      <img src="{{ doc.capsule_img_iu }}" alt="Cover Image for {{ doc.title }} ">
+                    </div>
+  
+                    <div class="col-game-title">
+                      <p>{{ doc.title }}</p>
+                    </div>
+                  </div>
+                </a>
+                <a href="{{ doc.lowest.link }}" class="sm-col-game-price-wr-link" target="_blank">
+                  <div class="sm-col-game-price-wr">
+                    <div class="sm-col-game-price">
+                    
+                      <div class="lv-w">
+                        <div class="lv-icon">
+                          <img src="{{ doc.v_img }}">
+                        </div>
+                      </div>
+    
+                      <div class="line"></div>
+                      {% if doc.lowest.discount == 0 %}
+                      <div class="price-tag">
+                          <p>{% if currency == "USD" %}
+                            &#36;
+                           {% elif currency == "INR" %}
+                           &#8377;
+                           {% endif %} {{ doc.lowest.current_price }}</p>
+                      </div>
+                      {% else %}
+                      <div class="o-price-tag">
+                        
+                        <div class="offer-wrapper">
+                          <div class="offer">
+                            <p>{{ doc.lowest.discount }}%</p>
+                          </div>
+                        </div>
+    
+                        <div class="price-wrapper">
+                          <div class="old-price">
+                            <p>{% if currency == "USD" %}
+                              &#36;
+                             {% elif currency == "INR" %}
+                             &#8377;
+                             {% endif %} {{ doc.lowest.prev_price }}</p>
+                          </div>
+                          <div class="new-price">
+                            <p>{% if currency == "USD" %}
+                              &#36;
+                             {% elif currency == "INR" %}
+                             &#8377;
+                             {% endif %} {{ doc.lowest.current_price }}</p>
+                          </div>
+                        </div>
+    
+                      </div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </a>
+                
+              </div>
+              
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="pagination">
+            <span class="step-links">
+                <button data-page="1">&laquo;</button>
+        
+                {% if prev_page > 0 %}
+                <button data-page="{{prev_page}}">&lsaquo;</button>
+                {% endif %}
+        
+                {% if vprev_page > 0 %}
+                <span class="pg"><button data-page="{{vprev_page}}" style="color: inherit;">{{vprev_page}}</button></span>
+                {% endif %}
+        
+                {% if prev_page > 0 %}
+                <span class="pg"><button data-page="{{prev_page}}" style="color: inherit;">{{prev_page}}</button></span>
+                {% endif %}
+        
+                <span class="current-pg"><button>{{ number }}</button></span>
+        
+                {% if next_page > 0 %}
+                <span class="pg"><button data-page="{{next_page}}" style="color: inherit;">{{next_page}}</button></span>
+                {% endif %}
+        
+                {% if vnext_page > 0 %}
+                <span class="pg"><button data-page="{{vnext_page}}" style="color: inherit;">{{vnext_page}}</button></span>
+                {% endif %}
+        
+                {% if next_page > 0 %}
+                <button data-page="{{next_page}}">&rsaquo;</button>
+                {% endif %}
+        
+                <button data-page="{{last_page}}">&raquo;</button>
+            </span>
+          </div>
+            
+        </div>
+
+        <div class="col">
+          
+          <div class="col-body">
+            {% for doc in docs %}
+            
+              <div class="col-game-card">
+                <div class="col-game-img">
+                  <a href="/pcg/{{ doc.pcgp_id }}" class="no-style-link">
+                    <img src="{{ doc.capsule_img_iu }}" alt="Cover Image for">
+                  </a>
+                </div>
+
+                <a href="/pcg/{{ doc.pcgp_id }}" class="col-game-details-link">
+                  <div class="col-game-details">
+                    <p>{{ doc.title }}</p>
+                  </div>
+                </a>
+                
+                <a href="{{ doc.lowest.link }}" class="col-game-price-link" target="_blank">
+                  <div class="col-game-price">
+                    
+                    <div class="lv-w">
+                      <div class="lv-icon"><img src="{{ doc.v_img }}"></div>
+                    </div>
+                    <div class="line"></div>
+                    {% if doc.lowest.discount == 0 %}
+                    <div class="price-tag"><p>{% if currency == "USD" %}
+                      &#36;
+                     {% elif currency == "INR" %}
+                     &#8377;
+                     {% endif %} {{ doc.lowest.current_price }}</p></div>
+                    {% else %}
+                    <div class="o-price-tag">
+                      <div class="offer-wrapper">
+                        <div class="offer"><p>{{ doc.lowest.discount }}%</p></div>
+                      </div>
+      
+                      <div class="price-wrapper">
+                        <div class="old-price"><p>{% if currency == "USD" %}
+                          &#36;
+                         {% elif currency == "INR" %}
+                         &#8377;
+                         {% endif %} {{ doc.lowest.prev_price }}</p></div>
+                        <div class="new-price"><p>{% if currency == "USD" %}
+                          &#36;
+                         {% elif currency == "INR" %}
+                         &#8377;
+                         {% endif %} {{ doc.lowest.current_price }}</p></div>
+                      </div>
+                    </div>
+                    {% endif %}
+                  </div>
+                </a>
+              </div>
+            
+            {% endfor %}
+          </div>
+
+          <div class="pagination">
+            <span class="step-links">
+                <button data-page="1">&laquo;</button>
+        
+                {% if prev_page > 0 %}
+                <button data-page="{{prev_page}}">&lsaquo;</button>
+                {% endif %}
+        
+                {% if vprev_page > 0 %}
+                <span class="pg"><button data-page="{{vprev_page}}" style="color: inherit;">{{vprev_page}}</button></span>
+                {% endif %}
+        
+                {% if prev_page > 0 %}
+                <span class="pg"><button data-page="{{prev_page}}" style="color: inherit;">{{prev_page}}</button></span>
+                {% endif %}
+        
+                <span class="current-pg"><button>{{ number }}</button></span>
+        
+                {% if next_page > 0 %}
+                <span class="pg"><button data-page="{{next_page}}" style="color: inherit;">{{next_page}}</button></span>
+                {% endif %}
+        
+                {% if vnext_page > 0 %}
+                <span class="pg"><button data-page="{{vnext_page}}" style="color: inherit;">{{vnext_page}}</button></span>
+                {% endif %}
+        
+                {% if next_page > 0 %}
+                <button data-page="{{next_page}}">&rsaquo;</button>
+                {% endif %}
+        
+                <button data-page="{{last_page}}">&raquo;</button>
+            </span>
+          </div>
+          
+        </div>
+      </div>
+    </div>      
+  </div>
+    
+ 
+
+
+  <footer>
+
+    <div class="ft-wrapper">
+      <div class="currency">
+        <p>CURRENCY:</p>
+        <select id="currency-dropdown" onchange="handleCurrencyChange(event)">
+          <option value="USD" {% if currency == 'USD' %}selected{% endif %}>USD</option>
+        <option value="INR" {% if currency == 'INR' %}selected{% endif %}>INR</option>
+        </select>
+      </div>
+      <div class="footer-text">
+        <p id="ftop">&copy; All copyrights, trademarks and registered trademarks are the property of their respective owners.</p>
+      </div>
+    </div>
+    
+    <div class="footer-icons">
+
+      <div class="smedia-icons">
+  
+        <div class="fb-icon">
+          <a href="{{ socials.facebook }}" target="_blank" class="no-style-link">
+            <i class="fa fa-facebook-square"></i>
+          </a>
+          
+        </div>
+  
+        <div class="reddit-icon">
+          <a href="{{ socials.reddit }}" target="_blank" class="no-style-link">
+            <i class="fa fa-reddit-square"></i>
+          </a>
+          
+        </div>
+  
+        <div class="steam-icon">
+          <a href="{{ socials.steam }}" target="_blank" class="no-style-link">
+            <i class="fa fa-steam-square"></i>
+          </a>
+        </div>
+  
+        <div class="twitter-icon">
+          <a href="{{ socials.twitter }}" target="_blank" class="no-style-link">
+            <i class="fa fa-twitter-square"></i>
+          </a>
+        </div>
+  
+      </div>
+  
+      <div class="fnav-icons">
+        <div class="home">
+          <a href="{% url 'home' %}" class="no-style-link">
+            <p class="home-text">
+              <i class="fa fa-home home-icon">
+              </i>
+              Home
+            </p>
+          </a>
+          
+        </div>
+
+        <div class="contact">
+          <a href="mailto:{{socials.email}}" class="no-style-link">
+            <p class="contact-text">
+              <i class="fa fa-envelope contact-icon">
+              </i>
+              Contact us
+            </p>
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+    
+    
+  </footer>
+  <script src="{% static 'js/deals.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.env
+*.sqlite3
+*.mmdb
+__pycache__/
+*.pyc
+/comp/static/
+.venv/
+venv/

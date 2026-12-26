@@ -1,0 +1,324 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prices for {{ doc.title }} | PCGamePrices</title>
+  <meta name="description" content="{{ doc.description }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="{% static 'css/content.css' %}">
+  <link rel="icon" href="{% static 'images/favicon_1.png' %}">
+</head>
+<body>
+  
+  <header>
+    <div class="header-container">
+      <a href="{% url 'home' %}" class="logo-link">
+        <div class="logo-wr">
+          <img src="{% static 'images/logo_3.png' %}" alt="PCGamePrices Logo" class="logo">
+        </div>
+        <p>PCGamePrices</p>
+      </a>
+      <button class="menu-toggle" aria-label="Menu Toggle">&#9776;</button> 
+      <nav class="nav-links">
+        <ul>
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'deals' %}">Deals</a></li>
+          <li class="dropdown">
+            <a class="dropbtn">Community</a>
+            <ul class="dropdown-content">
+              <li><a href="{{ socials.steam }}" target="_blank">Steam</a></li>
+              <li><a href="{{ socials.reddit }}" target="_blank">Reddit</a></li>
+              <li><a href="{{ socials.facebook }}" target="_blank">Facebook</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <form method="GET" action="{% url 'deals' %}">
+    <div class="search-container">
+          {% for item in form %}
+          {{ item }}
+          {% endfor %}
+          <button type="submit" class="search-button" title="search-button"><i class="fa fa-search"></i></button>
+    </div>
+  </form>
+
+  <div class="top-wrapper">
+    <div class="wrapper">
+
+      <div class="first-wrapper">
+
+        <div class="cover-section">
+          <div class="cover-img">
+            <img src="{{ doc.header_img_iu }}">
+          </div>
+        </div>
+
+        <div class="desc-section">
+          <div class="game-title">
+            <h1 style="font-size: 1.17em;">{{ doc.title }}</h1>
+          </div> 
+          
+          <div class="game-desc">
+            <p>{{ doc.description }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="second-wrapper">
+        <div class="price-section">
+          <table class="price-table">
+            <colgroup>
+              <col style="width: 33.33%;">
+              <col style="width: 53.33%;">
+              <col style="width: 13.33%;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Store</th>
+                <th class="disc-th">Discount</th>
+                <th>Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in doc.price %}
+              
+              <tr onclick="window.open('{{ item.link }}', '_blank')">
+                
+                <td>
+                    <div class="seller">
+                        <img src="{{ item.cv_img }}">
+                    </div>
+                </td>
+
+                <td class="disc-td">
+                    {% if item.discount == 0 or item.discount == "--" %}
+                    <div class="no-discount">
+                        <p>--</p>
+                    </div>
+                    {% else %}
+                    <div class="offer-wrapper">
+                        <div class="offer"><p>{{ item.discount }}%</p></div>
+                    </div>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if item.discount == 0 or item.discount == "--" %}
+                    <div class="price">
+                    <p>{% if currency == "USD" %}
+                      &#36;
+                     {% elif currency == "INR" %}
+                     &#8377;
+                     {% endif %} {{ item.current_price }}</p>
+                    </div>
+                    {% else %}
+                    <div class="price">
+                    <div class="price-wrapper">
+                        <div class="old-price"><p>{% if currency == "USD" %}
+                          &#36;
+                         {% elif currency == "INR" %}
+                         &#8377;
+                         {% endif %}{{ item.prev_price }}</p></div>
+                        <div class="new-price"><p>{% if currency == "USD" %}
+                          &#36;
+                         {% elif currency == "INR" %}
+                         &#8377;
+                         {% endif %}{{ item.current_price }}</p></div>
+                    </div>
+                    </div>
+                    {% endif %}
+                    </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-section">
+          <div class="info-item">
+            <p>Title: <span>{{ doc.title }}</span></p>
+            <p>Genre: 
+              
+                {% for item in doc.genre %}
+                <span class="genre">
+                  <a href="/deals?genre={{ item }}" class="style-link">
+                  {{ item }}{% if not forloop.last %}, {% endif %}
+                  </a>
+                </span>
+                {% endfor %}
+              
+            </p>
+            <p>Developer: 
+                {% for item in doc.developer %}
+                <span>{{ item }}{% if not forloop.last %}, {% endif %}</span>
+                {% endfor %}
+            </p>
+            <p>Publisher: 
+                {% for item in doc.genre %}
+                <span>{{ item }}{% if not forloop.last %}, {% endif %}</span>
+                {% endfor %}
+            </p>
+            <p>Release date: <span>{{ doc.release_date }}</span></p>
+          </div>
+          
+          {% if doc.external_links %}
+          <div class="external-links">
+            <div class="el-head">
+              <h4>External Links</h4>
+            </div>
+            {% for item in doc.external_links %}
+            <p><a href="{{ item.link }}" class="style-link" target="_blank">{{ item.name }}</a></p>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <div class="third-wrapper">
+        {% if doc.min_req or doc.rec_req %}
+        <div class="requirements">
+          <div class="req-head">
+            <h4>System requirements</h4>
+          </div>
+          <div class="req-cols">
+            {% if doc.min_req %}
+            <div class="req-col">
+              <h5>MINIMUM:</h5>
+              
+              {% for item in doc.min_req %}
+              {% if forloop.first %}
+              <p style="margin-bottom: 10px; font-weight: 400;">{{ item.pre_req }}</p>
+              {% endif %}
+              <p>{{ item.name }} <span>{{ item.text }}</span></p>
+              {% endfor %}
+            </div>
+            {% endif %}
+  
+            {% if doc.rec_req %}
+            <div class="req-col">
+              <h5>RECOMMENDED:</h5>
+              
+              {% for item in doc.min_req %}
+              {% if forloop.first %}
+              <p style="margin-bottom: 10px; font-weight: 400;">{{ item.pre_req }}</p>
+              {% endif %}
+              <p>{{ item.name }} <span>{{ item.text }}</span></p>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          
+        </div>
+        {% endif %}
+        <div class="filler-section"></div>
+      </div>
+
+      <div class="fourth-wrapper">
+        <div class="fw-title">
+          <h4>Similar games</h4>
+        </div>
+        <div class="similar-section">
+          {% for item in similar %}
+          <a href="/pcg/{{ item.pcgp_id }}" class="no-style-link">
+            <div class="similar-game">
+                <div class="sim-cover">
+                <img src="{{ item.header_img_iu }}">
+                </div>
+                <div class="sim-title">
+                <p>{{ item.title }}</p>
+                </div>
+            </div>
+          </a>
+          {% endfor %}
+
+        </div>
+      </div>
+    
+    </div>
+  </div>
+
+
+  <footer>
+
+    <div class="ft-wrapper">
+      <div class="currency">
+        <p>CURRENCY:</p>
+        <select id="currency-dropdown" onchange="handleCurrencyChange(event)">
+          <option value="USD" {% if currency == 'USD' %}selected{% endif %}>USD</option>
+        <option value="INR" {% if currency == 'INR' %}selected{% endif %}>INR</option>
+        </select>
+      </div>
+      <div class="footer-text">
+        <p id="ftop">&copy; All copyrights, trademarks and registered trademarks are the property of their respective owners.</p>
+      </div>
+    </div>
+    
+    <div class="footer-icons">
+
+      <div class="smedia-icons">
+  
+        <div class="fb-icon">
+          <a href="{{ socials.facebook }}" target="_blank" class="no-style-link">
+            <i class="fa fa-facebook-square"></i>
+          </a>
+          
+        </div>
+  
+        <div class="reddit-icon">
+          <a href="{{ socials.reddit }}" target="_blank" class="no-style-link">
+            <i class="fa fa-reddit-square"></i>
+          </a>
+          
+        </div>
+  
+        <div class="steam-icon">
+          <a href="{{ socials.steam }}" target="_blank" class="no-style-link">
+            <i class="fa fa-steam-square"></i>
+          </a>
+        </div>
+  
+        <div class="twitter-icon">
+          <a href="{{ socials.twitter }}" target="_blank" class="no-style-link">
+            <i class="fa fa-twitter-square"></i>
+          </a>
+        </div>
+  
+      </div>
+  
+      <div class="fnav-icons">
+        <div class="home">
+          <a href="{% url 'home' %}" class="no-style-link">
+            <p class="home-text">
+              <i class="fa fa-home home-icon">
+              </i>
+              Home
+            </p>
+          </a>
+          
+        </div>
+
+        <div class="contact">
+          <a href="mailto:{{socials.email}}" class="no-style-link">
+            <p class="contact-text">
+              <i class="fa fa-envelope contact-icon">
+              </i>
+              Contact us
+            </p>
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+    
+    
+  </footer>
+  <script src="{% static 'js/content.js' %}"></script>
+</body>
+</html>
